@@ -1,0 +1,13 @@
+# Lens Studio ephemeral / machine-local
+.temp/
+Cache/
+Workspaces/
+Support/
+PluginsUserPreferences/
+*.lock
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

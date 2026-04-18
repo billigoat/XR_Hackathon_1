@@ -1,0 +1,71 @@
+- !<AssetImportMetadata/c4e48cb0-a3a7-4232-bdc5-e2d5632f07ba>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 1c927f01-a4ab-4a9e-a665-0ac136f1d61b
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 1c927f01-a4ab-4a9e-a665-0ac136f1d61b
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 3c8a3c3b-0706-42a1-bb94-b9d475960939
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/3c8a3c3b-0706-42a1-bb94-b9d475960939>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  ComponentUid: d07dc9de-85bf-4094-8ef4-9b7ce50db17d
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    applyInitialTintOnStart: false
+    enableLogging: false
+    enableLoggingLifecycle: false
+    targetImage: false
+    tintColors: false
+    uiButton: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - uiButton: !<MappingBased.AssignableType> 00000000-0000-0000-0000-000000000000
+      targetImage: !<reference.Image> 00000000-0000-0000-0000-000000000000
+      tintColors: !<Vec4[]>
+        []
+      applyInitialTintOnStart: true
+      enableLogging: false
+      enableLoggingLifecycle: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">UIKitImageColorCycler – cycle Image tint via UIKit button</span><br/><span style=\"color: #94A3B8; font-size: 11px;\">Assign a UIKit button and an Image; set Tint Colors (array). Button must call <code>initialize()</code> on start (this script does it if needed).</span>"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">References</span>"}'
+    - '// @ui {"widget":"group_start", "label":"References"}'
+    - '// @input AssignableType uiButton {"hint":"UIKit button (RectangleButton, RoundButton, etc.) that receives pinch / trigger input"}'
+    - '// @input Component.Image targetImage {"hint":"Image component whose tint (mainPass.baseColor) will change"}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">Colors</span>"}'
+    - '// @ui {"widget":"group_start", "label":"Colors"}'
+    - '// @input vec4[] tintColors = {} {"hint":"RGBA colors to cycle through on each button release (onTriggerUp)"}'
+    - '// @input bool applyInitialTintOnStart = true {"hint":"If true, apply tintColors[0] when the Lens starts"}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">Logging</span>"}'
+    - '// @input bool enableLogging {"hint":"Enable general logging"}'
+    - '// @input bool enableLoggingLifecycle {"hint":"Enable lifecycle event logging"}'
