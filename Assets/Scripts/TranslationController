@@ -1,30 +1,102 @@
-//@input SceneObject[] images
-//@input Asset.Texture[] aslTextures
+// @input Asset.VoiceMLModule vmlModule
+// @input Component.Text text
+// @input SceneObject[] images
+// @input Asset.Texture[] aslTextures
+// @input float wordDuration = 2.0 {"label": "Seconds per Word"}
 
+var wordQueue = [];
+var isDisplaying = false;
+
+var options = VoiceML.ListeningOptions.create();
+options.shouldReturnAsrTranscription = true;
+options.shouldReturnInterimAsrTranscription = true;
+options.languageCode = 'en_US';
+
+// --- 1. THE ASL CORE LOGIC ---
 function showWord(word) {
-
-    word = word.toUpperCase();
+    word = word.toUpperCase().replace(/[^A-Z]/g, "");
 
     for (var i = 0; i < script.images.length; i++) {
-
         if (i >= word.length) {
             script.images[i].enabled = false;
             continue;
         }
 
-        var index = word.charCodeAt(i) - 65;
-        print("Index "+index)
-        script.images[i].enabled = true;
+        var char = word.charAt(i);
+        var index = char.charCodeAt(0) - "A".charCodeAt(0);
 
+        if (index < 0 || index >= script.aslTextures.length) {
+            script.images[i].enabled = false;
+            continue;
+        }
+
+        script.images[i].enabled = true;
         var image = script.images[i].getComponent("Component.Image");
 
         if (image && script.aslTextures[index]) {
-            image.mainMaterial.mainPass.baseTex =
-                script.aslTextures[index];
+            // Material cloning prevents all images from showing the same letter
+            var uniqueMat = image.mainMaterial.clone();
+            uniqueMat.mainPass.baseTex = script.aslTextures[index];
+            image.mainMaterial = uniqueMat;
         }
     }
 }
 
-script.createEvent("OnStartEvent").bind(function () {
-    showWord("HELLO");
+// --- 2. THE QUEUE MANAGER ---
+function processQueue() {
+    if (wordQueue.length === 0) {
+        isDisplaying = false;
+        // Optional: Hide images when finished
+        // showWord(""); 
+        return;
+    }
+
+    isDisplaying = true;
+    var nextWord = wordQueue.shift(); // Get the first word in line
+    showWord(nextWord);
+
+    // Wait for the duration, then move to the next word
+    var delayEvent = script.createEvent("DelayedCallbackEvent");
+    delayEvent.bind(processQueue);
+    delayEvent.reset(script.wordDuration);
+}
+
+// --- 3. VOICE ML LOGIC ---
+var onUpdate = (eventArgs) => {
+    var transcription = eventArgs.transcription.trim();
+    if (transcription == "") return;
+
+    script.text.text = transcription;
+
+    if (eventArgs.isFinalTranscription) {
+        var newWords = transcription.split(" ");
+        
+        // Add all words from the sentence to our queue
+        for (var i = 0; i < newWords.length; i++) {
+            if (newWords[i].length > 0) {
+                wordQueue.push(newWords[i]);
+            }
+        }
+
+        // Start processing if we aren't already mid-sequence
+        if (!isDisplaying) {
+            processQueue();
+        }
+    }
+};
+
+// --- 4. SETUP EVENTS ---
+script.vmlModule.onListeningUpdate.add(onUpdate);
+
+script.vmlModule.onListeningEnabled.add(function() {
+    script.vmlModule.startListening(options);
+});
+
+script.vmlModule.onListeningDisabled.add(function() {
+    script.vmlModule.stopListening();
+});
+
+// Initial Setup
+script.createEvent("OnStartEvent").bind(function() {
+    showWord(""); // Clear placeholders
 });
