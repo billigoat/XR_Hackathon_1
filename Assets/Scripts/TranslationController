@@ -34,7 +34,6 @@ function showWord(word) {
         var image = script.images[i].getComponent("Component.Image");
 
         if (image && script.aslTextures[index]) {
-            // Material cloning prevents all images from showing the same letter
             var uniqueMat = image.mainMaterial.clone();
             uniqueMat.mainPass.baseTex = script.aslTextures[index];
             image.mainMaterial = uniqueMat;
@@ -46,16 +45,13 @@ function showWord(word) {
 function processQueue() {
     if (wordQueue.length === 0) {
         isDisplaying = false;
-        // Optional: Hide images when finished
-        // showWord(""); 
         return;
     }
 
     isDisplaying = true;
-    var nextWord = wordQueue.shift(); // Get the first word in line
+    var nextWord = wordQueue.shift(); 
     showWord(nextWord);
 
-    // Wait for the duration, then move to the next word
     var delayEvent = script.createEvent("DelayedCallbackEvent");
     delayEvent.bind(processQueue);
     delayEvent.reset(script.wordDuration);
@@ -69,16 +65,22 @@ var onUpdate = (eventArgs) => {
     script.text.text = transcription;
 
     if (eventArgs.isFinalTranscription) {
-        var newWords = transcription.split(" ");
+        var allWords = transcription.split(" ");
         
-        // Add all words from the sentence to our queue
-        for (var i = 0; i < newWords.length; i++) {
-            if (newWords[i].length > 0) {
-                wordQueue.push(newWords[i]);
+        // Clear previous queue so we only focus on the new input
+        wordQueue = [];
+
+        // Extract only the last 3 words
+        // If the sentence is "I really love learning sign language", 
+        // it grabs ["SIGN", "LANGUAGE"] (if only 2) or the last 3.
+        var startIndex = Math.max(0, allWords.length - 3);
+        for (var i = startIndex; i < allWords.length; i++) {
+            if (allWords[i].length > 0) {
+                wordQueue.push(allWords[i]);
             }
         }
 
-        // Start processing if we aren't already mid-sequence
+        // Start processing the 3 words
         if (!isDisplaying) {
             processQueue();
         }
@@ -87,16 +89,7 @@ var onUpdate = (eventArgs) => {
 
 // --- 4. SETUP EVENTS ---
 script.vmlModule.onListeningUpdate.add(onUpdate);
+script.vmlModule.onListeningEnabled.add(() => script.vmlModule.startListening(options));
+script.vmlModule.onListeningDisabled.add(() => script.vmlModule.stopListening());
 
-script.vmlModule.onListeningEnabled.add(function() {
-    script.vmlModule.startListening(options);
-});
-
-script.vmlModule.onListeningDisabled.add(function() {
-    script.vmlModule.stopListening();
-});
-
-// Initial Setup
-script.createEvent("OnStartEvent").bind(function() {
-    showWord(""); // Clear placeholders
-});
+script.createEvent("OnStartEvent").bind(() => showWord(""));
