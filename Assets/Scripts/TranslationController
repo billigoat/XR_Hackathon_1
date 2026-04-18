@@ -1,4 +1,6 @@
-//very broken :(
+//@input SceneObject[] images
+//@input Asset.Texture[] aslTextures
+
 function showWord(word) {
 
     word = word.toUpperCase();
@@ -10,21 +12,9 @@ function showWord(word) {
             continue;
         }
 
-        var char = word.charAt(i);
-
-        // 🔥 safer conversion
-        var index = char.charCodeAt(0) - "A".charCodeAt(0);
-
-        if (index < 0 || index > 25) {
-            script.images[i].enabled = false;
-            continue;
-        }
-
+        var index = word.charCodeAt(i) - 65;
+        print("Index "+index)
         script.images[i].enabled = true;
-
-        script.images[i].getTransform().setLocalPosition(
-            new vec3(i * 10, 0, -20)
-        );
 
         var image = script.images[i].getComponent("Component.Image");
 
@@ -34,6 +24,7 @@ function showWord(word) {
         }
     }
 }
+
 script.createEvent("OnStartEvent").bind(function () {
     showWord("HELLO");
 });
