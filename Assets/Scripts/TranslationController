@@ -1,0 +1,39 @@
+//very broken :(
+function showWord(word) {
+
+    word = word.toUpperCase();
+
+    for (var i = 0; i < script.images.length; i++) {
+
+        if (i >= word.length) {
+            script.images[i].enabled = false;
+            continue;
+        }
+
+        var char = word.charAt(i);
+
+        // 🔥 safer conversion
+        var index = char.charCodeAt(0) - "A".charCodeAt(0);
+
+        if (index < 0 || index > 25) {
+            script.images[i].enabled = false;
+            continue;
+        }
+
+        script.images[i].enabled = true;
+
+        script.images[i].getTransform().setLocalPosition(
+            new vec3(i * 10, 0, -20)
+        );
+
+        var image = script.images[i].getComponent("Component.Image");
+
+        if (image && script.aslTextures[index]) {
+            image.mainMaterial.mainPass.baseTex =
+                script.aslTextures[index];
+        }
+    }
+}
+script.createEvent("OnStartEvent").bind(function () {
+    showWord("HELLO");
+});
